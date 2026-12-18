@@ -6,25 +6,25 @@ permalink: /publication/spatial-interactor
 date: 2026-09-18
 venue: "arXiv"
 authors: >-
-  <span class="publication-author">Kaixiang Yao<sup>1,*</sup></span>,
+  <span class="publication-author" title="Kaixiang Yao">K. Yao<sup>1,*</sup></span>,
   <span class="publication-author"><strong>Xu Wang<sup>1,*</sup></strong></span>,
-  <span class="publication-author">Miao Pan<sup>1</sup></span>,
-  <span class="publication-author">Hu Xiyue<sup>1</sup></span>,
-  <span class="publication-author">Weishi Wang<sup>2</sup></span>,
-  <span class="publication-author">Daniel Dahlmeier<sup>2</sup></span>,
-  <span class="publication-author">Jintao Chen<sup>1</sup></span>,
-  <span class="publication-author">Yongliang Shen<sup>1</sup></span>,
-  <span class="publication-author">Xuhong Zhang<sup>1</sup></span>,
-  <span class="publication-author">Wenqi Zhang<sup>1</sup></span>
+  <span class="publication-author" title="Miao Pan">M. Pan<sup>1</sup></span>,
+  <span class="publication-author" title="Hu Xiyue">X. Hu<sup>1</sup></span>,
+  <span class="publication-author" title="Weishi Wang">W. Wang<sup>2</sup></span>,
+  <span class="publication-author" title="Daniel Dahlmeier">D. Dahlmeier<sup>2</sup></span>,
+  <span class="publication-author" title="Jintao Chen">J. Chen<sup>1</sup></span>,
+  <span class="publication-author" title="Yongliang Shen">Y. Shen<sup>1</sup></span>,
+  <span class="publication-author" title="Xuhong Zhang">X. Zhang<sup>1</sup></span>,
+  <span class="publication-author" title="Wenqi Zhang">W. Zhang<sup>1</sup></span>
 selected: true
 
 affiliations: >-
   <span><sup>1</sup> Zhejiang University</span>
   <span><sup>2</sup> SAP</span>
 
-video: "https://zju-omniai.github.io/Spatial-Interactor/assets/presentation/spatial-interactor-intro-en.mp4"
+video: "https://zju-omniai.github.io/Spatial-Interactor/assets/presentation/spatial-interactor-intro-en.mp4#t=0.8"
 video_type: "video/mp4"
-poster: "https://zju-omniai.github.io/Spatial-Interactor/assets/presentation/spatial-interactor-intro-poster.webp?v=20260916d"
+poster: "/images/spatial-interactor-poster.webp?v=title"
 
 paperurl: "https://arxiv.org/abs/2609.23038"
 projecturl: "https://zju-omniai.github.io/Spatial-Interactor/"

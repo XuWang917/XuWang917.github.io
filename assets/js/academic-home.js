@@ -1,96 +1,41 @@
 (() => {
   const initializePublicationVideos = () => {
-    const videos = document.querySelectorAll(
-      ".publication-media video[data-autoplay-on-view]"
-    );
+    const videos = document.querySelectorAll(".publication-media video");
 
     if (!videos.length) return;
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+    const hoverPreview = window.matchMedia(
+      "(hover: hover) and (prefers-reduced-motion: no-preference)"
     ).matches;
-    const touchOnly = window.matchMedia("(hover: none)").matches;
-    const states = new WeakMap();
 
-    const attemptPlayback = (video, state) => {
-      if (!state.inView || state.userPaused || document.hidden) return;
-      video.play().catch(() => {});
-    };
-
-    videos.forEach((video) => {
-      const state = {
-        inView: false,
-        userPaused: false,
-        retryTimer: null,
-      };
-      states.set(video, state);
-
-      video.controls = touchOnly || reducedMotion;
-      video.addEventListener("pointerdown", () => {
-        state.userPaused = true;
-      });
-      video.addEventListener("play", () => {
-        state.userPaused = false;
-      });
-      video.addEventListener("pause", () => {
-        if (!state.inView || state.userPaused || reducedMotion) return;
-        window.clearTimeout(state.retryTimer);
-        state.retryTimer = window.setTimeout(
-          () => attemptPlayback(video, state),
-          200
-        );
-      });
-
-      if (!touchOnly) {
-        video.addEventListener("mouseenter", () => {
+    if (hoverPreview) {
+      videos.forEach((video) => {
+        video.controls = false;
+        video.addEventListener("pointerenter", (event) => {
           video.controls = true;
+          if (event.pointerType === "mouse" && !document.hidden) {
+            video.play().catch(() => {});
+          }
         });
-        video.addEventListener("mouseleave", () => {
-          if (!video.matches(":focus-visible")) video.controls = false;
+        video.addEventListener("pointerleave", (event) => {
+          if (event.pointerType !== "mouse" || document.fullscreenElement) return;
+          video.pause();
+          video.controls = video.matches(":focus-visible");
         });
         video.addEventListener("focus", () => {
           video.controls = true;
         });
         video.addEventListener("blur", () => {
-          video.controls = false;
-        });
-      }
-    });
-
-    if (reducedMotion) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const video = entry.target;
-          const state = states.get(video);
-
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
-            state.inView = true;
-            state.userPaused = false;
-            attemptPlayback(video, state);
-          } else {
-            state.inView = false;
-            state.userPaused = false;
-            window.clearTimeout(state.retryTimer);
+          if (!video.matches(":hover")) {
             video.pause();
+            video.controls = false;
           }
         });
-      },
-      { threshold: [0, 0.55, 0.8] }
-    );
-
-    videos.forEach((video) => observer.observe(video));
+      });
+    }
 
     document.addEventListener("visibilitychange", () => {
-      videos.forEach((video) => {
-        const state = states.get(video);
-        if (document.hidden) {
-          video.pause();
-        } else {
-          attemptPlayback(video, state);
-        }
-      });
+      if (document.hidden) videos.forEach((video) => video.pause());
     });
   };
 
@@ -133,9 +78,77 @@
     });
   };
 
+  const initializeSectionNavigation = () => {
+    const toggle = document.querySelector(".homepage-nav-toggle");
+    const menu = document.getElementById("home-section-links");
+    if (!toggle || !menu) return;
+
+    const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
+    const closeMenu = () => toggle.setAttribute("aria-expanded", "false");
+    toggle.addEventListener("click", () => {
+      toggle.setAttribute("aria-expanded", String(!isOpen()));
+    });
+    document.addEventListener("click", (event) => {
+      if (isOpen() && !toggle.contains(event.target)) closeMenu();
+    });
+    document.addEventListener("focusin", (event) => {
+      if (isOpen() && !menu.contains(event.target) && event.target !== toggle) closeMenu();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isOpen()) {
+        closeMenu();
+        toggle.focus();
+      }
+    });
+    window.matchMedia("(max-width: 700px)").addEventListener("change", closeMenu);
+
+    const sections = Array.from(menu.querySelectorAll("a"), (link) => ({
+      link,
+      section: document.getElementById(link.hash.slice(1)),
+    })).filter(({ section }) => section);
+    if (!sections.length) return;
+
+    const root = document.documentElement;
+    let currentLink;
+    const updateActiveSection = () => {
+      const offset = parseFloat(getComputedStyle(root).scrollPaddingTop);
+      const remaining = root.scrollHeight - root.clientHeight - window.scrollY;
+      // Move the reading line down in the last half-screen so short sections
+      // can become current even when their headings cannot reach the masthead.
+      const marker = Math.max(offset, root.clientHeight - 2 * remaining);
+      let active = sections[0];
+
+      if (window.scrollY <= 0) {
+        if (remaining <= 1) {
+          active = sections.find(({ link }) => link.hash === window.location.hash) || active;
+        }
+      } else {
+        for (const item of sections) {
+          const top = item.section.getBoundingClientRect().top;
+          if (top > marker + 1) break;
+          active = item;
+          // Prefer an explicit jump when several links land at the same position.
+          if (item.link.hash === window.location.hash && top >= offset - 1) break;
+        }
+      }
+
+      if (currentLink === active.link) return;
+      currentLink?.removeAttribute("aria-current");
+      currentLink = active.link;
+      currentLink.setAttribute("aria-current", "location");
+    };
+
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("hashchange", updateActiveSection);
+    window.addEventListener("resize", updateActiveSection);
+    window.addEventListener("load", updateActiveSection);
+    updateActiveSection();
+  };
+
   const initializeAcademicHome = () => {
     initializePublicationVideos();
     initializePublicationCards();
+    initializeSectionNavigation();
   };
 
   if (document.readyState === "loading") {

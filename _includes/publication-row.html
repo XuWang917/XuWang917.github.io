@@ -5,8 +5,14 @@
 
 <article class="publication-row{% if paper.abstract or paper.excerpt %} publication-row--expandable{% endif %}"{% if paper.abstract or paper.excerpt %} data-publication-card tabindex="0" role="button" aria-expanded="false" aria-controls="{{ abstract_id }}"{% endif %} itemscope itemtype="https://schema.org/ScholarlyArticle">
   <div class="publication-media">
+    {% if paper.category == "reports" %}
+      <span class="publication-venue-ribbon">Technical Report</span>
+    {% elsif paper.venue %}
+      {% assign publication_year = paper.date | date: "%Y" %}
+      <span class="publication-venue-ribbon">{{ paper.venue | escape }} {{ paper.accepted_year | default: publication_year }}</span>
+    {% endif %}
     {% if paper.video %}
-      <video muted loop playsinline preload="metadata" data-autoplay-on-view tabindex="0" aria-label="Overview video for {{ paper.title }}"{% if paper.poster %}{% if paper.poster contains "://" %} poster="{{ paper.poster }}"{% else %} poster="{{ paper.poster | prepend: base_path }}"{% endif %}{% endif %}>
+      <video muted loop playsinline controls preload="none" tabindex="0" aria-label="Overview video for {{ paper.title }}"{% if paper.poster %}{% if paper.poster contains "://" %} poster="{{ paper.poster }}"{% else %} poster="{{ paper.poster | prepend: base_path }}"{% endif %}{% endif %}>
         {% if paper.video contains "://" %}
           <source src="{{ paper.video }}"{% if paper.video_type %} type="{{ paper.video_type }}"{% endif %}>
         {% else %}
@@ -34,7 +40,11 @@
 
   <div class="publication-content">
     <h3 itemprop="headline">
-      <a href="{{ base_path }}{{ paper.url }}">{{ paper.title }}</a>
+      {% if paper.paperurl %}
+        <a href="{{ paper.paperurl | escape }}">{{ paper.title }}</a>
+      {% else %}
+        {{ paper.title }}
+      {% endif %}
     </h3>
 
     {% if paper.authors %}
@@ -75,13 +85,19 @@
             {% assign download_count = download_stats.downloadsAllTime | default: 0 %}
             {% assign download_display = download_count %}
             {% if download_count >= 1000 %}
-              {% assign download_display = download_count | divided_by: 100 | divided_by: 10.0 | append: "k" | replace: ".0k", "k" %}
+              {% assign download_display = download_count | divided_by: 100 | divided_by: 10.0 | append: "k" %}
             {% endif %}
             <span class="publication-download" data-huggingface-downloads="{{ paper.huggingfacedataset }}" aria-label="{{ download_count }} downloads">
               <i class="fa-solid fa-download" aria-hidden="true"></i>
               <span data-download-count>{{ download_display }}</span>
             </span>
           {% endif %}
+        </a>
+      {% endif %}
+      {% if paper.modelurl %}
+        <a href="{{ paper.modelurl }}">
+          <span class="publication-link-emoji" aria-hidden="true">🤗</span>
+          <span class="publication-link-label">Models</span>
         </a>
       {% endif %}
       {% if paper.mediaurl %}

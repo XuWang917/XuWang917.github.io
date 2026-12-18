@@ -10,7 +10,7 @@ redirect_from:
 {% include base_path %}
 
 <div class="academic-home">
-  <section class="home-intro" aria-labelledby="about-heading">
+  <section id="about" class="home-intro" aria-labelledby="about-heading">
     <h1 id="about-heading">About Me</h1>
     <p>{{ site.data.home.intro }}</p>
   </section>
@@ -18,6 +18,11 @@ redirect_from:
   <section id="research" class="home-section" aria-labelledby="publications-heading">
     <div class="section-heading">
       <h2 id="publications-heading">Research</h2>
+      <span class="research-contribution-note">
+        <span>(* Equal contribution;</span>
+        <span>† Project lead;</span>
+        <span>‡ Corresponding author)</span>
+      </span>
     </div>
 
     {% assign selected_publications = site.publications | where: "selected", true | sort: "date" | reverse %}
@@ -48,18 +53,18 @@ redirect_from:
     </h2>
     <div class="info-list">
       {% for item in site.data.home.education %}
-      <div class="info-entry info-entry--education">
+      <div class="info-entry">
         <time>{{ item.period }}</time>
-        <div class="education-content">
+        <div class="info-content">
           {% if item.logo %}
-            <img class="education-logo" src="{{ item.logo | relative_url }}" alt="" aria-hidden="true">
+            <img class="info-logo" src="{{ item.logo | relative_url }}" width="44" height="44" alt="" aria-hidden="true">
           {% endif %}
-          <div class="education-title">
+          <div class="info-title">
             <strong>{{ item.institution }}</strong>
             <span>{{ item.degree }}</span>
             {% if item.gpa %}<small>{{ item.gpa }}</small>{% endif %}
           </div>
-          <div class="education-program">{{ item.program }}</div>
+          <div class="info-detail">{{ item.program }}</div>
           {% if item.keywords %}
           <div class="education-keywords">
             {% for keyword in item.keywords %}
@@ -72,6 +77,34 @@ redirect_from:
       {% endfor %}
     </div>
   </section>
+
+  {% if site.data.home.internships.size > 0 %}
+  <section id="internships" class="home-section info-section" aria-labelledby="internships-heading">
+    <h2 id="internships-heading">
+      <span class="section-emoji" aria-hidden="true">💼</span>
+      Internships
+    </h2>
+    <div class="info-list">
+      {% for item in site.data.home.internships %}
+      <div class="info-entry">
+        <time>{{ item.period }}</time>
+        <div class="info-content info-content--company">
+          <img class="info-logo info-logo--company" src="{{ item.logo | relative_url }}" width="108" height="27" alt="">
+          <div class="info-title">
+            <strong><a href="{{ item.url }}">{{ item.company }}</a></strong>
+            <span>{{ item.role }}</span>
+            <small><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ item.location }}</small>
+          </div>
+          <div class="info-detail internship-detail">
+            {% if item.focus %}<span>{{ item.focus }}</span>{% endif %}
+            <span class="advisor-note">(Advised by <a href="{{ item.mentor_url }}" target="_blank" rel="noopener noreferrer">{{ item.mentor }}</a>)</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
 
   <section id="honors" class="home-section info-section" aria-labelledby="honors-heading">
     <h2 id="honors-heading">
@@ -90,7 +123,7 @@ redirect_from:
           {% endif %}
         </strong>
         {% if item.advisor %}
-          <span class="honor-advisor">
+          <span class="advisor-note">
             (Advised by
             {% if item.advisor_url %}
               <a href="{{ item.advisor_url }}" target="_blank" rel="noopener noreferrer">{{ item.advisor }}</a>

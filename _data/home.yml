@@ -13,17 +13,28 @@ intro: >-
   <em>world models</em>.</span>
 
 education:
-  - period: "2026-2029"
+  - period: "2026.09 – Present"
     institution: "Zhejiang University"
     degree: "Master"
     program: "Software Engineering"
     logo: "/images/education/zhejiang-university.svg"
-  - period: "2022-2026"
+  - period: "2022.09 – 2026.06"
     institution: "Shandong University"
     degree: "Bachelor"
     program: "Software Engineering (Elite Class for Large-Scale Industrial Software and Artificial Intelligence)"
-    gpa: "GPA 4.34/5 (Rank 2%)"
+    gpa: "GPA 4.34/5 (Rank 1%)"
     logo: "/images/education/shandong-university.svg"
+
+internships:
+  - period: "2026.10 – 2026.12"
+    company: "MolinX"
+    url: "https://molinx.com/"
+    logo: "/images/molinx-wordmark.png"
+    role: "Algorithm Intern"
+    focus: "Robot-Use Agent (RUA)"
+    location: "Hangzhou, China"
+    mentor: "Xin Li"
+    mentor_url: "https://lixin4ever.github.io/"
 
 honors:
   - period: "2026.06"
